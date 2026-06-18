@@ -52,18 +52,18 @@ public class ProjectServiceImpl implements ProjectService {
 
         projectRepo.save(p);
 
-        // Add the creator as the project owner (is_owner = true, role_id = null)
+        // Tạo mặc định 2 role admin và member cho project mới (trả về admin role ID)
+        Integer adminRoleId = roleService.createDefaultProjectRoles(p.getId());
+
+        // Add the creator as the project owner with admin role
         if (!pmRepo.existsByProjectIdAndUserId(p.getId(), currentUserId)) {
             pmRepo.save(ProjectMember.builder()
                     .projectId(p.getId())
                     .userId(currentUserId)
-                    .roleId(null) // Owners do not need a specific role
+                    .roleId(adminRoleId) // Assign admin role to owner
                     .isOwner(true)
                     .build());
         }
-        
-        // Tạo mặc định 2 role admin và member cho project mới
-        roleService.createDefaultProjectRoles(p.getId());
 
 
         return toDto(p);

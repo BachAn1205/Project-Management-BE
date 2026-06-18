@@ -41,6 +41,7 @@ public class Sprint {
     @Column(columnDefinition = "TEXT")
     private String description;
 
+    @Builder.Default
     @Column(name = "is_backlog")
     private Boolean isBacklog = false;
 

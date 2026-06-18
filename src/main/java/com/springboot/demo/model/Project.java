@@ -27,6 +27,7 @@ public class Project {
     @Column(name = "color", length = 50)
     private String color;
 
+    @Builder.Default
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false, columnDefinition = "ENUM('active','archived')")
     private ProjectStatus status = ProjectStatus.active;

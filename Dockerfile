@@ -1,5 +1,5 @@
 # ---------- Build stage ----------
-FROM maven:3.9.9-eclipse-temurin-17 AS builder
+FROM maven:3.9.9-eclipse-temurin-21 AS builder
 
 WORKDIR /app
 
@@ -12,7 +12,7 @@ COPY src ./src
 RUN --mount=type=cache,target=/root/.m2 mvn -B -DskipTests clean package
 
 # ---------- Runtime stage ----------
-FROM eclipse-temurin:17-jre
+FROM eclipse-temurin:21-jre
 
 ENV JAVA_OPTS=""
 ENV SPRING_PROFILES_ACTIVE=dev

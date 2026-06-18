@@ -32,8 +32,9 @@ spring:
 
 cognito:
   issuer-uri: ${ISSUER_URL}
+  jwk-set-uri: ${COGNITO_JWK_SET_URI:}
   client-id: ${CLIENT_ID}
-  userinfo-url: https://ap-southeast-2tespims7c.auth.ap-southeast-2.amazoncognito.com/oauth2/userInfo
+  userinfo-url: https://ap-southeast-2K5VGKSzqn.auth.ap-southeast-2.amazoncognito.com/oauth2/userInfo
 
 
 app:

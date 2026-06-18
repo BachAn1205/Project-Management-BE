@@ -82,8 +82,13 @@ public class SecurityConfig {
     }
 
     @Bean
-    JwtDecoder jwtDecoder(@Value("${cognito.issuer-uri}") String issuer) {
-        NimbusJwtDecoder decoder = (NimbusJwtDecoder) JwtDecoders.fromIssuerLocation(issuer);
+    JwtDecoder jwtDecoder(
+            @Value("${cognito.issuer-uri}") String issuer,
+            @Value("${cognito.jwk-set-uri:}") String jwkSetUri
+    ) {
+        NimbusJwtDecoder decoder = org.springframework.util.StringUtils.hasText(jwkSetUri)
+                ? NimbusJwtDecoder.withJwkSetUri(jwkSetUri).build()
+                : (NimbusJwtDecoder) JwtDecoders.fromIssuerLocation(issuer);
 
         // validate chuẩn issuer + thời hạn
         var withIssuer = JwtValidators.createDefaultWithIssuer(issuer);

@@ -99,7 +99,15 @@ public class SprintServiceImpl implements SprintService {
             // Lấy tất cả tasks của sprint này
             List<Task> sprintTasks = taskRepo.findBySprintIdAndArchivedAtIsNull(sprintId);
             
-            // Lọc ra các task chưa Done (statusColumn.name != "Done")
+            // Lọc ra các task Done và chưa Done
+            List<Task> doneTasks = sprintTasks.stream()
+                .filter(task -> {
+                    if (task.getStatusColumn() == null) return false;
+                    String statusName = task.getStatusColumn().getName();
+                    return "Done".equalsIgnoreCase(statusName) || "Completed".equalsIgnoreCase(statusName);
+                })
+                .toList();
+            
             List<Task> incompleteTasks = sprintTasks.stream()
                 .filter(task -> {
                     if (task.getStatusColumn() == null) return true; // Task không có status column
@@ -109,6 +117,19 @@ public class SprintServiceImpl implements SprintService {
                         && !"Completed".equalsIgnoreCase(statusName);
                 })
                 .toList();
+            
+            // Set end_date cho các task Done = thời điểm Sprint complete
+            if (!doneTasks.isEmpty()) {
+                java.time.LocalDateTime sprintCompleteTime = java.time.LocalDateTime.now();
+                doneTasks.forEach(task -> {
+                    // Chỉ set nếu task chưa có end_date (tránh ghi đè ngày hoàn thành thực tế)
+                    if (task.getEndDate() == null) {
+                        task.setEndDate(sprintCompleteTime);
+                        System.out.println("✅ Auto-set Task[" + task.getId() + "] end_date = " + sprintCompleteTime);
+                    }
+                });
+                taskRepo.saveAll(doneTasks);
+            }
             
             // Chuyển các task chưa Done về Backlog (sprintId = null)
             if (!incompleteTasks.isEmpty()) {

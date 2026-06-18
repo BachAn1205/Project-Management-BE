@@ -464,10 +464,11 @@ public class RoleServiceImpl implements RoleService {
     /**
      * Tạo mặc định 2 role admin và member cho project mới
      * @param projectId ID của project mới được tạo
+     * @return ID của role admin
      */
     @Override
     @Transactional
-    public void createDefaultProjectRoles(String projectId) {
+    public Integer createDefaultProjectRoles(String projectId) {
         // Tạo role admin với các quyền theo yêu cầu
         CreateRoleReq adminRoleReq = new CreateRoleReq("project", projectId, "admin", "Project Admin", "Quản trị viên project");
         RoleDto adminRole = createProjectRole(projectId, adminRoleReq);
@@ -535,6 +536,8 @@ public class RoleServiceImpl implements RoleService {
 
         // Gán quyền cho role member (bỏ qua guard mặc định vì đây là khởi tạo hệ thống)
         replaceProjectRolePermissionsUnchecked(projectId, memberRole.id(), memberPermissionIds);
+
+        return adminRole.id();
     }
     /**
      * Internal helper: thay permissions cho role project, bỏ qua chặn role mặc định.
